@@ -129,6 +129,17 @@
                             </div>
                         </div>
 
+                        <div class="mb-7">
+                            <label class="form-label required fw-bold text-gray-800 fs-6">Versi API GOWA</label>
+                            <select name="wa_api_version" class="form-select form-select-solid">
+                                <option value="v10" <?= (($api_version ?? 'v10') !== 'v9') ? 'selected' : '' ?>>v10 (v10.2.0+ - /devices/{device_id}/...)</option>
+                                <option value="v9" <?= (($api_version ?? 'v10') === 'v9') ? 'selected' : '' ?>>v9 (Legacy - /app/...)</option>
+                            </select>
+                            <div class="form-text text-muted mt-2">
+                                Pilih <code>v10</code> untuk server GOWA v10.2.0+, atau <code>v9</code> jika kembali ke versi lama.
+                            </div>
+                        </div>
+
                         <div class="row mb-7">
                             <div class="col-md-6 mb-5 mb-md-0">
                                 <label class="form-label required fw-bold text-gray-800 fs-6">Device ID (Sesi Perangkat)</label>

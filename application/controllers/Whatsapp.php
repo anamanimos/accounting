@@ -83,6 +83,7 @@ class Whatsapp extends CI_Controller {
             'qrData' => $qrData,
             'jid' => $jid,
             'gateway_url' => $gateway_url,
+            'api_version' => $api_version,
             'username' => $username,
             'password' => $password,
             'device_id' => $device_id,
@@ -106,6 +107,7 @@ class Whatsapp extends CI_Controller {
         }
 
         $wa_gateway_url      = rtrim(trim($this->input->post('wa_gateway_url')), '/');
+        $wa_api_version      = strtolower(trim($this->input->post('wa_api_version')));
         $wa_device_id        = trim($this->input->post('wa_device_id'));
         $wa_group_id         = trim($this->input->post('wa_group_id'));
         $wa_gateway_username = trim($this->input->post('wa_gateway_username'));
@@ -114,8 +116,12 @@ class Whatsapp extends CI_Controller {
         if (empty($wa_gateway_url)) {
             $wa_gateway_url = 'https://wag.nams.my.id';
         }
+        if (!in_array($wa_api_version, ['v9', 'v10'], true)) {
+            $wa_api_version = 'v10';
+        }
 
         $this->app_model->set_setting('wa_gateway_url', $wa_gateway_url);
+        $this->app_model->set_setting('wa_api_version', $wa_api_version);
         $this->app_model->set_setting('wa_device_id', $wa_device_id);
         $this->app_model->set_setting('wa_group_id', $wa_group_id);
         $this->app_model->set_setting('wa_gateway_username', $wa_gateway_username);
