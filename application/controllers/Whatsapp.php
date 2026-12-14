@@ -45,8 +45,15 @@ class Whatsapp extends CI_Controller {
             $group_id = class_exists('Env') ? (Env::get('WA_GROUP_ID') ?: '120363426581172416@g.us') : '120363426581172416@g.us';
         }
 
-        // Check status
-        $statusData = $this->_curl_get($gateway_url . '/app/status', $username, $password, $device_id);
+        $api_version = $this->app_model->get_setting('wa_api_version', '');
+        if (empty($api_version)) {
+            $api_version = class_exists('Env') ? (Env::get('GOWA_API_VERSION') ?: 'v10') : 'v10';
+        }
+        $is_v10 = strtolower($api_version) !== 'v9';
+
+        // Check status (Dual-Mode v9 & v10)
+        $status_path = $is_v10 ? '/devices/' . rawurlencode($device_id) . '/status' : '/app/status';
+        $statusData = $this->_curl_get($gateway_url . $status_path, $username, $password, $device_id);
 
         if ($statusData && isset($statusData['results'])) {
             if (!empty($statusData['results']['is_connected']) && !empty($statusData['results']['is_logged_in'])) {
@@ -59,11 +66,15 @@ class Whatsapp extends CI_Controller {
             $status = 'error';
         }
 
-        // If disconnected, try to get QR code
+        // If disconnected, try to get QR code (Dual-Mode v9 & v10)
         if ($status === 'disconnected') {
-            $loginData = $this->_curl_get($gateway_url . '/app/login', $username, $password, $device_id);
+            $login_path = $is_v10 ? '/devices/' . rawurlencode($device_id) . '/login' : '/app/login';
+            $loginData = $this->_curl_get($gateway_url . $login_path, $username, $password, $device_id);
             if ($loginData && isset($loginData['results'])) {
                 $qrData = $loginData['results'];
+                if (!empty($qrData['qr_link']) && strpos($qrData['qr_link'], 'http://') === 0) {
+                    $qrData['qr_link'] = preg_replace('#^https?://[^/]+#', $gateway_url, $qrData['qr_link']);
+                }
             }
         }
 

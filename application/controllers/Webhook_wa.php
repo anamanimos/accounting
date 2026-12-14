@@ -132,13 +132,14 @@ class Webhook_wa extends CI_Controller {
             return $this->_response(['status' => 'ignored_not_message']);
         }
 
-        $session_id = $data['session_id'] ?? $data['device_id'] ?? $data['sessionId'] ?? '';
+        $device_id = $data['device_id'] ?? ($data['payload']['device_id'] ?? null) ?? $data['session_id'] ?? $data['sessionId'] ?? '';
+        $device_jid = $data['device_jid'] ?? ($data['payload']['device_jid'] ?? null) ?? ($data['to'] ?? '');
         $configured_device_id = $this->_get_wa_setting('wa_device_id', 'erp-damaijaya');
 
-        // Filter session_id jika keduanya ada dan jelas tidak cocok
-        if (!empty($session_id) && !empty($configured_device_id)) {
-            if (stripos($session_id, $configured_device_id) === false && stripos($configured_device_id, $session_id) === false) {
-                @file_put_contents($log_file, "[DEBUG] Ignored session mismatch: incoming '$session_id' vs configured '$configured_device_id'\n", FILE_APPEND);
+        // Filter device_id jika keduanya ada dan jelas tidak cocok
+        if (!empty($device_id) && !empty($configured_device_id)) {
+            if (stripos($device_id, $configured_device_id) === false && stripos($configured_device_id, $device_id) === false) {
+                @file_put_contents($log_file, "[DEBUG] Ignored device mismatch: incoming '$device_id' (jid: '$device_jid') vs configured '$configured_device_id'\n", FILE_APPEND);
                 return $this->_response(['status' => 'ignored_other_session']);
             }
         }
